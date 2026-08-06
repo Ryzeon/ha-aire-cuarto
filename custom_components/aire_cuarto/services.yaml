@@ -1,0 +1,35 @@
+declarar_estado:
+  name: Declarar estado real
+  description: >-
+    Le dice a la integración en qué estado está el aire de verdad. Existe porque
+    'power' es una tecla de alternancia sin canal de retorno: si el estado se
+    pierde o alguien usa el mando físico, sólo un humano mirando el aparato
+    puede recuperarlo.
+  fields:
+    power:
+      name: Encendido
+      description: 1 si el aire está encendido, 0 si está apagado.
+      selector:
+        number:
+          min: 0
+          max: 1
+    setpoint:
+      name: Temperatura del aire
+      description: La temperatura que muestra el display del aire.
+      selector:
+        number:
+          min: 18
+          max: 32
+          unit_of_measurement: "°C"
+
+resincronizar:
+  name: Recalibrar temperatura
+  description: >-
+    Baja el aire hasta topar contra su mínimo (15 pulsaciones, unos 25 segundos)
+    para recuperar certeza sobre en qué temperatura está.
+
+ciclar_ventilador:
+  name: Siguiente velocidad de ventilador
+  description: >-
+    Avanza una velocidad. No se puede fijar un nivel concreto: la tecla es
+    cíclica y no hay forma de leer en cuál está.

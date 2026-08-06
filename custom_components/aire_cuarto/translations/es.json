@@ -1,0 +1,25 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Aire cuarto",
+        "description": "Credenciales del proyecto cloud de Tuya e identificadores del mando. El sensor es el termómetro externo: el aire no mide nada.",
+        "data": {
+          "access_id": "Access ID",
+          "access_secret": "Access Secret",
+          "endpoint": "Endpoint",
+          "infrared_id": "ID del repetidor IR",
+          "remote_id": "ID del mando del aire",
+          "remote_index": "Índice del mando",
+          "sensor_entity": "Sensor de temperatura del cuarto"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No se pudo hablar con Tuya: {error}"
+    },
+    "abort": {
+      "already_configured": "Ese mando ya está configurado"
+    }
+  }
+}
