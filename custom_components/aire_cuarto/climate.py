@@ -24,6 +24,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.event import async_track_state_change_event
 
 from .const import BANDA_MUERTA, DOMAIN, TEMP_MAX, TEMP_MIN
 from .coordinator import AireCoordinator
@@ -64,9 +65,22 @@ class AireClimate(ClimateEntity):
 
     async def async_added_to_hass(self) -> None:
         self.async_on_remove(self._c.añadir_listener(self._al_cambiar))
+        # Sin esto, current_temperature solo se refrescaba cuando el lazo
+        # guardaba algo: como mucho cada 10 minutos, y solo si había decidido
+        # mover el setpoint. El resto del tiempo Home Assistant servía un valor
+        # congelado, y Alexa mostraba lo último que le contamos.
+        self.async_on_remove(
+            async_track_state_change_event(
+                self.hass, [self._c.sensor_entity], self._sensor_cambio
+            )
+        )
 
     @callback
     def _al_cambiar(self) -> None:
+        self.async_write_ha_state()
+
+    @callback
+    def _sensor_cambio(self, _event) -> None:
         self.async_write_ha_state()
 
     # ------------------------------------------------------------- lecturas
