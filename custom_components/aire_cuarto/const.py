@@ -23,6 +23,11 @@ CATEGORY_AC = 5
 TEMP_MIN = 18
 TEMP_MAX = 32
 
+# Objetivo inicial para la habitación mientras el usuario no elija uno. No
+# puede quedar en None: la tarjeta climate no dibuja el dial sin objetivo y la
+# entidad se vuelve inoperable.
+OBJETIVO_POR_DEFECTO = 24
+
 # Pulsaciones para topar contra un riel desde cualquier punto del rango.
 RESYNC_PRESSES = (TEMP_MAX - TEMP_MIN) + 1
 

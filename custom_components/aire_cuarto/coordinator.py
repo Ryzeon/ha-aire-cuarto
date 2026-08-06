@@ -32,6 +32,7 @@ from .const import (
     KEY_TEMP_DOWN,
     KEY_TEMP_UP,
     KP,
+    OBJETIVO_POR_DEFECTO,
     RESYNC_PRESSES,
     STORAGE_KEY,
     STORAGE_VERSION,
@@ -73,7 +74,10 @@ class AireCoordinator:
         self.power = datos.get("power")
         self.setpoint = datos.get("setpoint")
         self.compensacion = datos.get("compensacion", 0)
-        self.objetivo = datos.get("objetivo")
+        # El objetivo SÍ necesita un valor por defecto, a diferencia de power y
+        # setpoint. Sin él la tarjeta climate no puede dibujar el dial y se
+        # queda inerte: no deja encender ni ajustar nada.
+        self.objetivo = datos.get("objetivo") or OBJETIVO_POR_DEFECTO
 
     async def _guardar(self):
         await self._store.async_save({

@@ -99,9 +99,11 @@ class AireClimate(ClimateEntity):
             else HVACAction.IDLE
         )
 
-    @property
-    def available(self) -> bool:
-        return self._c.temperatura_cuarto() is not None
+    # Sin propiedad `available`: la entidad sigue operable aunque el sensor
+    # falle. El lazo no podrá regular —y se salta los ciclos— pero encender y
+    # apagar debe seguir funcionando, que es justo lo que hace falta cuando el
+    # termómetro muere con el aire encendido. La avería se ve en
+    # current_temperature, que queda en None.
 
     @property
     def extra_state_attributes(self) -> dict:
