@@ -67,6 +67,7 @@ class AireCoordinator:
         # estado sombra. Una a la vez, siempre.
         self._lock = asyncio.Lock()
         self._listeners: list = []
+        self._tick_task: asyncio.Task | None = None
 
     # --------------------------------------------------------- persistencia
     async def async_cargar(self):
@@ -192,11 +193,28 @@ class AireCoordinator:
         await self._guardar()
 
     async def async_fijar_objetivo(self, objetivo: float):
-        """Cambia lo que se le pide a la HABITACIÓN y recalcula al momento."""
+        """Cambia lo que se le pide a la HABITACIÓN y recalcula en segundo plano."""
         self.objetivo = float(objetivo)
         self.compensacion = 0   # objetivo nuevo, corrección vieja no sirve
         await self._guardar()
-        await self.async_tick(forzar=True)
+        self.lanzar_tick()
+
+    def lanzar_tick(self):
+        """Corrige en segundo plano, sin hacer esperar a quien dio la orden.
+
+        Mover el setpoint son ~20 pulsaciones IR, unos 25 segundos. Esperar a
+        que terminen haría que Alexa —que corta a los 8— diera el dispositivo
+        por no disponible aunque el aire sí se esté ajustando, y dejaría la
+        interfaz girando medio minuto.
+
+        Si ya hay una corrección en vuelo no se encola otra: el candado las
+        serializaría igualmente, y apilarlas sólo repetiría ráfagas IR sobre el
+        mismo aparato. Un objetivo cambiado durante esos segundos lo recoge el
+        ciclo periódico.
+        """
+        if self._tick_task and not self._tick_task.done():
+            return
+        self._tick_task = self.hass.async_create_task(self.async_tick(forzar=True))
 
     # ----------------------------------------------------------- lazo de control
     def _setpoint_deseado(self, error: float) -> int:

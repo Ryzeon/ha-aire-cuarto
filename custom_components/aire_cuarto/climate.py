@@ -124,7 +124,9 @@ class AireClimate(ClimateEntity):
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         await self._c.async_power(hvac_mode == HVACMode.COOL)
         if hvac_mode == HVACMode.COOL:
-            await self._c.async_tick(forzar=True)
+            # En segundo plano: encender responde rápido, pero ajustar el
+            # setpoint son ~25s de pulsaciones y Alexa corta a los 8.
+            self._c.lanzar_tick()
 
     async def async_turn_on(self) -> None:
         await self.async_set_hvac_mode(HVACMode.COOL)
